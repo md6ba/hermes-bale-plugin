@@ -47,16 +47,18 @@ _BALE_CHAT_ID_ENV = "BALE_CHAT_ID"
 
 
 def _bale_token() -> str:
-    return os.getenv(_BALE_TOKEN_ENV, "").strip()
+    from agent.secret_scope import get_secret
+    return (get_secret(_BALE_TOKEN_ENV) or "").strip()
 
 
 def _bale_allowed_users() -> str:
     # Prefer a dedicated Bale allowlist; otherwise reuse the Telegram one,
     # plus the known Bale chat owner id.
-    allowed = os.getenv(_BALE_ALLOWED_ENV, "").strip()
+    from agent.secret_scope import get_secret
+    allowed = (get_secret(_BALE_ALLOWED_ENV) or "").strip()
     if not allowed:
-        allowed = os.getenv("TELEGRAM_ALLOWED_USERS", "").strip()
-    chat_id = os.getenv(_BALE_CHAT_ID_ENV, "").strip()
+        allowed = (get_secret("TELEGRAM_ALLOWED_USERS") or "").strip()
+    chat_id = (get_secret(_BALE_CHAT_ID_ENV) or "").strip()
     parts = [p for p in allowed.split(",") if p.strip()]
     if chat_id and chat_id not in parts:
         parts.append(chat_id)
